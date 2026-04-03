@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="navbar">
+    <div class="logo"><a href="{{ url_for('home') }}">BLACK HORSE</a></div>
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('cart') }}">Cart ({{ cart_count }})</a>
+        {% if session.get("user_id") %}
+            <a href="{{ url_for('orders') }}">Orders</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+        {% endif %}
+    </div>
+</nav>
+<div class="page-wrap">
+    <section class="section-block product-detail-card dark-card">
+        <div class="gallery-panel simple-gallery">
+            <div class="main-image-box">
+                <img src="{{ url_for('static', filename=product.images[0]) }}" alt="{{ product.name }}">
+            </div>
+            {% if product.images|length > 1 %}
+            <div class="second-image-box">
+                <img src="{{ url_for('static', filename=product.images[1]) }}" alt="{{ product.name }} second view">
+            </div>
+            {% endif %}
+        </div>
+        <div class="product-detail-info">
+            <p class="product-category">{{ product.brand }} • {{ product.gender }} • {{ product.category }}</p>
+            <h1>{{ product.name }}</h1>
+            {% if product.discount > 0 %}
+            <div class="price-stack product-price-stack">
+                <span class="old-price">Rs. {{ product.price }}</span>
+                <span class="discount-badge">{{ product.discount }}% OFF</span>
+            </div>
+            <p class="price">Rs. {{ product.final_price }}</p>
+            {% else %}
+            <p class="price">Rs. {{ product.price }}</p>
+            {% endif %}
+            <p class="desc">{{ product.description }}</p>
+            <p class="stock-line">{% if product.stock > 0 %}Available stock: {{ product.stock }}{% else %}Out of stock{% endif %}</p>
+            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="buy-form">
+                <div class="form-row-inline">
+                    <div>
+                        <label>Size</label>
+                        <select name="size" class="select-box">
+                            {% for size in product.sizes %}
+                            <option>{{ size }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label>Quantity</label>
+                        <select name="quantity" class="select-box">
+                            {% for qty in range(1, 6) %}
+                                {% if qty <= product.stock %}
+                                <option value="{{ qty }}">{{ qty }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="product-actions">
+                    {% if product.stock > 0 %}
+                    <button type="submit" class="btn button-reset">Add to Cart</button>
+                    {% endif %}
+                    <a href="{{ url_for('home') }}" class="btn btn-secondary">Back</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

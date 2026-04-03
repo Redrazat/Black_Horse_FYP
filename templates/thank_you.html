@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="navbar"><div class="logo"><a href="{{ url_for('home') }}">BLACK HORSE</a></div><div class="nav-links"><a href="{{ url_for('home') }}">Home</a><a href="{{ url_for('orders') }}">Orders</a><a href="{{ url_for('logout') }}">Logout</a></div></nav>
+<div class="page-wrap">
+    <section class="section-block thankyou-box">
+        <h1>Thank you for your order</h1>
+        <p>Your order has been placed successfully.</p>
+        <p>Order Code: <strong>{{ order_code }}</strong></p>
+        <p>Total Amount: <strong>Rs. {{ total }}</strong></p>
+        <div class="product-actions">
+            <a href="{{ url_for('orders') }}" class="btn">View Orders</a>
+            <a href="{{ url_for('home') }}" class="btn btn-secondary">Continue Shopping</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="navbar"><div class="logo"><a href="{{ url_for('home') }}">BLACK HORSE</a></div><div class="nav-links"><a href="{{ url_for('home') }}">Home</a><a href="{{ url_for('cart') }}">Cart ({{ cart_count }})</a><a href="{{ url_for('logout') }}">Logout</a></div></nav>
+<div class="page-wrap"><section class="section-block"><div class="section-head left-head"><h2>Your Orders</h2></div>{% if orders_data %}{% for block in orders_data %}<div class="order-card"><div class="order-top"><div><strong>{{ block.order['order_code'] }}</strong><p>{{ block.order['created_at'] }}</p></div><div><strong>Rs. {{ block.order['total_amount'] }}</strong></div></div>{% for item in block.items %}<div class="summary-item"><span>{{ item['product_name'] }} x {{ item['quantity'] }} ({{ item['size'] }})</span><span>Rs. {{ item['item_total'] }}</span></div>{% endfor %}</div>{% endfor %}{% else %}<p class="empty-cart">No orders found.</p>{% endif %}</section></div>
+{% endblock %}
