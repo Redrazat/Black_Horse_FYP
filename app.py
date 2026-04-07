@@ -374,14 +374,33 @@ def login():
 
 @app.route("/admin")
 def admin_dashboard():
-    if not session.get("is_admin"):
+    if "is_admin" not in session or not session["is_admin"]:
         return redirect(url_for("login"))
-    conn = get_db_connection()
-    users = conn.execute("SELECT * FROM users ORDER BY user_id DESC").fetchall()
-    orders = conn.execute("SELECT * FROM orders ORDER BY order_id DESC").fetchall()
-    conn.close()
-    return render_template("admin.html", users=users, orders=orders, products=get_all_products())
 
+    conn = get_db_connection()
+
+    try:
+        users = conn.execute("""
+            SELECT * FROM users
+            ORDER BY user_id DESC
+        """).fetchall()
+
+        orders = conn.execute("""
+            SELECT * FROM orders
+            ORDER BY order_id DESC
+        """).fetchall()
+
+        products = get_all_products()
+
+    finally:
+        conn.close()
+
+    return render_template(
+        "admin.html",
+        users=users,
+        orders=orders,
+        products=products
+    )
 
 @app.route("/admin/user/<int:user_id>/verify")
 def verify_user(user_id):
