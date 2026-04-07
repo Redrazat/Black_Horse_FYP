@@ -1,50 +1,146 @@
 {% extends "base.html" %}
+
 {% block content %}
-<nav class="navbar"><div class="logo"><a href="{{ url_for('home') }}">BLACK HORSE</a></div><div class="nav-links"><a href="{{ url_for('admin_dashboard') }}">Dashboard</a><a href="{{ url_for('logout') }}">Logout</a></div></nav>
+<nav class="navbar">
+    <div class="logo">
+        <a href="{{ url_for('home') }}">BLACK HORSE</a>
+    </div>
+    <div class="nav-links">
+        <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
 <div class="page-wrap">
-<section class="section-block"><div class="section-head left-head"><h2>Admin Dashboard</h2><p>Black Horse a complete station for your shoe journey.</p></div></section>
-<section class="section-block">
-<div class="section-head left-head"><h2>Users</h2></div>
-<div class="table-wrap">
-<table class="admin-table">
-<tr><th>Name</th><th>Email</th><th>Verified</th><th>Active</th><th>Action</th></tr>
-{% for user in users %}
-<tr>
-<td>{{ user['full_name'] }}</td>
-<td>{{ user['email'] }}</td>
-<td>{% if user['is_verified'] == 1 %}Yes{% else %}No{% endif %}</td>
-<td>{% if user['is_active'] == 1 %}Yes{% else %}No{% endif %}</td>
-<td class="action-cell">
-{% if user['is_verified'] == 0 %}<a href="{{ url_for('verify_user', user_id=user['user_id']) }}" class="small-btn">Verify</a>{% endif %}
-<a href="{{ url_for('toggle_user', user_id=user['user_id']) }}" class="small-btn alt-btn">{% if user['is_active'] == 1 %}Deactivate{% else %}Activate{% endif %}</a>
-</td>
-</tr>
-{% endfor %}
-</table>
-</div>
-</section>
-<section class="section-block">
-<div class="section-head left-head"><h2>Products</h2></div>
-<div class="admin-products">
-{% for product in products %}
-<form method="POST" action="{{ url_for('update_product', product_id=product.id) }}" class="admin-product-card">
-<div>
-<p class="product-category">{{ product.brand }} • {{ product.gender }}</p>
-<h3>{{ product.name }}</h3>
-</div>
-<div class="admin-form-grid">
-<div><label>Stock</label><input type="number" name="stock" value="{{ product.stock }}"></div>
-<div><label>Discount %</label><input type="number" name="discount" value="{{ product.discount }}"></div>
-<div class="wide-field"><label>Sizes Available</label><input type="text" name="sizes" value="{{ product.sizes|join(',') }}"></div>
-</div>
-<button type="submit" class="btn button-reset">Save</button>
-</form>
-{% endfor %}
-</div>
-</section>
-<section class="section-block">
-<div class="section-head left-head"><h2>Orders</h2></div>
-{% for order in orders %}<div class="summary-item"><span>{{ order['order_code'] }}</span><span>Rs. {{ order['total_amount'] }}</span></div>{% endfor %}
-</section>
+    <section class="section-block">
+        <div class="section-head left-head">
+            <h2>Admin Dashboard</h2>
+            <p>Manage users, products, and orders in one place.</p>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-head left-head">
+            <h2>Users</h2>
+        </div>
+
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Verified</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user['full_name'] }}</td>
+                        <td>{{ user['email'] }}</td>
+                        <td>
+                            {% if user['is_verified'] == 1 %}
+                                <span class="status-badge verified">Verified</span>
+                            {% else %}
+                                <span class="status-badge pending">Not Verified</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user['is_active'] == 1 %}
+                                <span class="status-badge active">Active</span>
+                            {% else %}
+                                <span class="status-badge inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="action-cell">
+                            {% if user['is_verified'] == 0 %}
+                                <a href="{{ url_for('verify_user', user_id=user['user_id']) }}" class="small-btn">
+                                    Verify
+                                </a>
+                            {% endif %}
+
+                            <a href="{{ url_for('toggle_user', user_id=user['user_id']) }}" class="small-btn alt-btn">
+                                {% if user['is_active'] == 1 %}
+                                    Deactivate
+                                {% else %}
+                                    Activate
+                                {% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-head left-head">
+            <h2>Products</h2>
+        </div>
+
+        <div class="admin-products-grid">
+            {% for product in products %}
+            <form method="POST" action="{{ url_for('update_product', product_id=product.id) }}" class="admin-product-card">
+                <div class="admin-product-top">
+                    <div class="admin-product-image">
+                        <img src="{{ product.image }}" alt="{{ product.name }}">
+                    </div>
+
+                    <div class="admin-product-info">
+                        <p class="product-category">{{ product.brand }} • {{ product.gender }}</p>
+                        <h3>{{ product.name }}</h3>
+                        <p class="product-price">Rs. {{ product.price }}</p>
+                    </div>
+                </div>
+
+                <div class="admin-form-grid">
+                    <div>
+                        <label for="stock-{{ product.id }}">Stock</label>
+                        <input id="stock-{{ product.id }}" type="number" name="stock" value="{{ product.stock }}">
+                    </div>
+
+                    <div>
+                        <label for="discount-{{ product.id }}">Discount %</label>
+                        <input id="discount-{{ product.id }}" type="number" name="discount" value="{{ product.discount }}">
+                    </div>
+
+                    <div class="wide-field">
+                        <label for="sizes-{{ product.id }}">Sizes Available</label>
+                        <input id="sizes-{{ product.id }}" type="text" name="sizes" value="{{ product.sizes|join(', ') }}">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn button-reset">Save Changes</button>
+            </form>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-head left-head">
+            <h2>Orders</h2>
+        </div>
+
+        <div class="orders-list">
+            {% if orders %}
+                {% for order in orders %}
+                <div class="order-card">
+                    <div>
+                        <h4>{{ order['order_code'] }}</h4>
+                        <p>Total Amount</p>
+                    </div>
+                    <div class="order-amount">
+                        Rs. {{ order['total_amount'] }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-text">No orders available.</p>
+            {% endif %}
+        </div>
+    </section>
 </div>
 {% endblock %}
